@@ -1,41 +1,57 @@
-[tool.poetry]
-name = "{{ cookiecutter.project_name }}"
+{%- set spdx = {
+    "Apache-2.0": "Apache-2.0",
+    "MIT": "MIT",
+    "BSD": "BSD-3-Clause",
+    "GPLv3": "GPL-3.0-or-later",
+} -%}
+[project]
+name = "{{ cookiecutter.project_slug }}"
 version = "{{ cookiecutter.version }}"
 description = "{{ cookiecutter.description }}"
-authors = ["{{ cookiecutter.author_name }} <{{ cookiecutter.email }}>"]
-license = "{{ cookiecutter.open_source_license }}"
+authors = [{ name = "{{ cookiecutter.author_name }}", email = "{{ cookiecutter.email }}" }]
+{%- if cookiecutter.open_source_license in spdx %}
+license = "{{ spdx[cookiecutter.open_source_license] }}"
+license-files = ["LICENSE"]
+{%- endif %}
 readme = "README.rst"
-repository = "https://github.com/{{ cookiecutter.github_user }}/{{ cookiecutter.project_slug }}/"
-documentation = "https://{{ cookiecutter.github_user }}.github.io/{{ cookiecutter.project_slug }}"
-homepage = "https://github.com/{{ cookiecutter.github_user }}/{{ cookiecutter.project_slug }}/"
+requires-python = ">=3.10"
 keywords = ["torchapp", "pytorch", "deep learning", "command-line interface"]
 # For classifiers see https://pypi.org/classifiers/
 classifiers = [
-    "License :: OSI Approved :: Apache Software License",
     "Intended Audience :: Science/Research",
     "Topic :: Software Development :: Libraries :: Python Modules",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torchapp>=0.5.10",
 ]
 
-[tool.poetry.dependencies]
-python = ">=3.10,<3.13"
-torchapp = ">=0.4.13"
+[project.urls]
+Homepage = "https://github.com/{{ cookiecutter.github_user }}/{{ cookiecutter.project_slug }}/"
+Repository = "https://github.com/{{ cookiecutter.github_user }}/{{ cookiecutter.project_slug }}/"
+Documentation = "https://{{ cookiecutter.github_user }}.github.io/{{ cookiecutter.project_slug }}"
 
-[tool.poetry.group.dev.dependencies]
-pytest = ">=6.2.5"
-ipython = ">=8.1.1"
-ipykernel = ">=6.6.1"
-coverage = ">=5.5"
-autopep8 = ">=1.5.7"
-Sphinx = ">=5.0.0"
-nbsphinx = ">=0.8.7"
-sphinx-rtd-theme = ">=1.0.0"
-sphinx-autobuild = ">=2021.3.14"
-myst-parser = ">=0.15.2"
-pre-commit = ">=2.15.0"
-sphinx-copybutton = ">=0.4.0"
-black = ">=21.10b0"
-sphinx-click = {git = "https://github.com/rbturnbull/sphinx-click.git"}
+[project.scripts]
+{{ cookiecutter.project_slug }} = "{{ cookiecutter.project_slug }}.apps:{{ cookiecutter.app_name }}.main"
+{{ cookiecutter.project_slug }}-tools = "{{ cookiecutter.project_slug }}.apps:{{ cookiecutter.app_name }}.tools"
+
+[dependency-groups]
+dev = [
+    "pytest>=6.2.5",
+    "ipython>=8.1.1",
+    "ipykernel>=6.6.1",
+    "coverage>=5.5",
+    "autopep8>=1.5.7",
+    "Sphinx>=5.0.0",
+    "nbsphinx>=0.8.7",
+    "sphinx-rtd-theme>=1.0.0",
+    "sphinx-autobuild>=2021.3.14",
+    "myst-parser>=0.15.2",
+    "pre-commit>=2.15.0",
+    "sphinx-copybutton>=0.4.0",
+    "black>=21.10b0",
+    "sphinx-click @ git+https://github.com/rbturnbull/sphinx-click.git",
+]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
@@ -44,9 +60,8 @@ testpaths = [
 ]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.9.0,<0.14"]
+build-backend = "uv_build"
 
-[tool.poetry.scripts]
-{{ cookiecutter.project_slug }} = "{{ cookiecutter.project_slug }}.apps:{{ cookiecutter.app_name }}.main"
-{{ cookiecutter.project_slug }}-tools = "{{ cookiecutter.project_slug }}.apps:{{ cookiecutter.app_name }}.tools"
+[tool.uv.build-backend]
+module-root = ""
